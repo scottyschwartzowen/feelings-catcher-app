@@ -43,7 +43,7 @@ function hideInstallButtons() {
   if (installHeading) installHeading.hidden = true;
 }
 
-// Safari has no install prompt event, so show the manual steps instead
+// Safari has no install prompt event, so this shows the manual steps instead
 // (but not when the app is already installed and running on its own)
 const isInstalled = window.matchMedia("(display-mode: standalone)").matches;
 if (installHint && !("onbeforeinstallprompt" in window) && !isInstalled) {

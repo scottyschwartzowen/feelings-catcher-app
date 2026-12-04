@@ -20,17 +20,20 @@ exports.notifyOwnerAboutFeeling = onDocumentCreated(
     }
 
     const userId = feeling.ownerUid;
+
     if (!userId) {
       console.log("Feeling has no ownerUid");
       return;
     }
 
+    // Find the notification installations saved for this user
     const registrations = await database
       .collection("users")
       .doc(userId)
       .collection("notificationInstallations")
       .get();
 
+    // The document ID is the Firebase Installation ID (FID)
     const installationIds = registrations.docs.map(
       (registration) => registration.id,
     );
@@ -59,6 +62,7 @@ exports.notifyOwnerAboutFeeling = onDocumentCreated(
       messages.map((message) => getMessaging().send(message)),
     );
 
+    // Send the notifications
     const sent = results.filter((result) => result.status === "fulfilled");
 
     const staleCleanups = [];
