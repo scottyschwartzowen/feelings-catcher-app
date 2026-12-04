@@ -44,6 +44,7 @@ exports.notifyOwnerAboutFeeling = onDocumentCreated(
       return;
     }
 
+    // Create one notification message for each registered device
     const messages = installationIds.map((installationId) => ({
       fid: installationId,
       notification: {
@@ -65,6 +66,7 @@ exports.notifyOwnerAboutFeeling = onDocumentCreated(
     // Send the notifications
     const sent = results.filter((result) => result.status === "fulfilled");
 
+    // Removes stale device registrations when notification delivery fails.
     const staleCleanups = [];
     results.forEach((result, index) => {
       if (result.status !== "rejected") return;
@@ -89,3 +91,4 @@ exports.notifyOwnerAboutFeeling = onDocumentCreated(
     console.log(`Sent ${sent.length} of ${results.length} notifications`);
   },
 );
+

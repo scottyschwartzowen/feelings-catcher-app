@@ -1,4 +1,4 @@
-const GOOGLE_MAPS_API_KEY = "AIzaSyAubu5USmXW2wB8QE2IfVAO-rOLOI-eSNk";
+const GOOGLE_MAPS_API_KEY = "AIzaSyAiyWkC2BtjwRJRQpHhnlf5D3EE9vuFjlY";
 let mapsLoading = null;
 
 // Retrieves the user's current latitude and longitude using browser geolocation.
