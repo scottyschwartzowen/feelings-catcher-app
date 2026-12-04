@@ -316,6 +316,39 @@
           <label for="feeling-tag">Feeling Tag</label>
         </div>
 
+        <!-- Location -->
+        <div class="input-field">
+          <i class="material-icons prefix">place</i>
+
+          <input id="location" type="text" />
+
+          <label for="location"> Place name or address </label>
+        </div>
+
+        <!-- Current Location button -->
+        <div class="section">
+          <button
+            id="use-current-location"
+            class="btn-flat indigo darken-3 waves-effect waves-light"
+            type="button"
+          >
+            <i class="material-icons left">my_location</i>
+            Use my current location
+          </button>
+          <p
+            id="location-status"
+            class="grey-text text-darken-1"
+            aria-live="polite"
+          ></p>
+          <p
+            id="location-coordinates"
+            class="grey-text text-darken-1"
+            hidden
+          ></p>
+          <input type="hidden" id="latitude" />
+          <input type="hidden" id="longitude" />
+        </div>
+
         <!-- Written Entry -->
         <div class="input-field">
           <i class="material-icons prefix">notes</i>
@@ -326,6 +359,21 @@
           ></textarea>
           <label for="entry">Write what you're feeling</label>
         </div>
+
+        <!-- Optional Reminder -->
+        <div class="row">
+          <div class="input-field col s12 m6">
+            <input id="reminder-date" type="date" />
+            <label class="active" for="reminder-date">Reminder Date</label>
+          </div>
+          <div class="input-field col s12 m6">
+            <input id="reminder-time" type="time" />
+            <label class="active" for="reminder-time">Reminder Time</label>
+          </div>
+        </div>
+        <p class="grey-text text-darken-1">
+          Reminder are optional. Enable notifications above to receive them.
+        </p>
 
         <!-- Voice capture placeholder -->
         <div class="voice-placeholder">

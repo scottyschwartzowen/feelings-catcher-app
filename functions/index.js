@@ -92,3 +92,54 @@ exports.notifyOwnerAboutFeeling = onDocumentCreated(
   },
 );
 
+exports.sendDueReminders = onSchedule("every 1 minutes", async () => {
+  const pendingReminders = await database
+    .collection("feelings")
+    .where("reminderSent", "==", false)
+    .get();
+
+  const now = Date.now();
+  for (const observationDoc of pendingReminders.docs) {
+    const observation = observationDoc.data();
+    if (!observation.reminderAtMs || observation.reminderAtMs > now) continue;
+
+    const userId = observation.ownerUid;
+    if (!userId) {
+      await observationDoc.ref.update({ reminderSent: true });
+      continue;
+    }
+
+    const registrations = await database
+      .collection("users")
+      .doc(userId)
+      .collection("notificationInstallations")
+      .get();
+
+    const installationIds = registration.doc.map(
+      (registrations = registrations.id),
+    );
+
+    const messages = installationIds.map((installationId) => ({
+      fid: installationId,
+      notification: {
+        title: "Feelings Catcher reminder",
+        body: (observation.title || "Your observation") + " is due",
+      },
+      webpush: {
+        fcmOptions: {
+          link: APP_URL,
+        },
+      },
+    }));
+
+    if (messages.length) {
+      await Promise.all(
+        messages.map((message) => getMessaging().send(message)),
+      );
+    }
+    await observationDoc.ref.update({
+      reminderSent: true,
+      reminderSentAtMs: now,
+    });
+  }
+});
