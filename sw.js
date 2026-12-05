@@ -18,8 +18,8 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 firebase.messaging(); // lets Firebase show push notifications while the app is closed
 
-const STATIC_CACHE = "feelings-catcher-static-v12";
-const DYNAMIC_CACHE = "feelings-catcher-dynamic-v12";
+const STATIC_CACHE = "feelings-catcher-static-v13";
+const DYNAMIC_CACHE = "feelings-catcher-dynamic-v13";
 const CACHE_PREFIX = "feelings-catcher-";
 const APP_SHELL_CACHE = `${STATIC_CACHE}-shell`;
 const CURRENT_CACHES = [APP_SHELL_CACHE, DYNAMIC_CACHE];
@@ -58,7 +58,13 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(APP_SHELL_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL_FILES))
+      .then((cache) =>
+        // cache: "reload" skips the browser's HTTP cache, so a new version
+        // never re-saves stale copies of files it was just told to replace.
+        cache.addAll(
+          APP_SHELL_FILES.map((url) => new Request(url, { cache: "reload" })),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 });
