@@ -697,3 +697,10 @@ html:not([data-theme="dark"]) .deep-purple-text.text-lighten-2 {
     font-size: 0.55rem;
   }
 }
+
+/* The feeling form scrolls up and down only */
+#feeling-form {
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
