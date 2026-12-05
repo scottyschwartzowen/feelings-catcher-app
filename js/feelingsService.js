@@ -1,6 +1,7 @@
 import {
   collection,
   serverTimestamp,
+  Timestamp,
   getDocsFromServer,
   query,
   onSnapshot,
@@ -81,7 +82,12 @@ export async function syncFeelingChange(userId, change) {
   };
 
   if (change.type === "create") {
-    firestoreData.createdAt = serverTimestamp();
+    // Keep the moment the feeling was caught, not the moment it reached Firestore.
+    // (An entry saved offline and synced hours later must keep its own time.)
+    firestoreData.createdAt =
+      typeof data.createdAtMs === "number"
+        ? Timestamp.fromMillis(data.createdAtMs)
+        : serverTimestamp();
   }
 
   // A full set for creates and merge set for edits keeps retries idempotent.
