@@ -69,23 +69,89 @@ body {
   font-weight: 600;
 }
 
-.calendar-cell.has-entry::after {
-  content: "";
-  position: absolute;
-  bottom: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #3949ab;
+/* A day with entries is a button. Materialize turns focused buttons teal, so undo that. */
+button.calendar-cell {
+  border: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
-.calendar-legend-dot {
+button.calendar-cell.has-entry:focus {
+  background: #e8eaf6;
+}
+
+button.calendar-cell:focus-visible {
+  outline: 2px solid #3949ab;
+  outline-offset: 2px;
+}
+
+.calendar-cell.is-today {
+  box-shadow: inset 0 0 0 2px #3949ab;
+}
+
+.calendar-dots {
+  position: absolute;
+  bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Each dot takes the text colour of its feeling (purple for anxiety, and so on) */
+.calendar-dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #3949ab;
-  margin-right: 6px;
+  background: currentColor;
+}
+
+.calendar-more {
+  font-size: 0.6rem;
+  line-height: 1;
+}
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-toolbar h5 {
+  margin: 0.5rem 0;
+}
+
+.calendar-nav-btn {
+  padding: 0 8px;
+}
+
+.calendar-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.calendar-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+#day-sheet {
+  max-height: 80%;
+}
+
+#day-sheet .feeling-card {
+  margin-top: 0;
+}
+
+#day-sheet .edit-link {
+  padding: 0 8px;
+  margin-left: -8px;
 }
 
 @media screen and (max-width: 600px) {
@@ -277,12 +343,34 @@ body {
   color: #c5caf0;
 }
 
-[data-theme="dark"] .calendar-cell.has-entry::after {
-  background: var(--fc-accent);
+[data-theme="dark"] button.calendar-cell.has-entry:focus {
+  background: #2a2960;
 }
 
-[data-theme="dark"] .calendar-legend-dot {
-  background: var(--fc-accent);
+[data-theme="dark"] .calendar-cell.is-today {
+  box-shadow: inset 0 0 0 2px var(--fc-accent);
+}
+
+[data-theme="dark"] button.calendar-cell:focus-visible {
+  outline-color: var(--fc-accent);
+}
+
+/* The bottom sheet that shows one day's entries */
+[data-theme="dark"] .modal {
+  background-color: var(--fc-bg);
+  color: var(--fc-text-primary);
+}
+
+[data-theme="dark"] .modal .modal-footer {
+  background-color: var(--fc-nav-bg);
+}
+
+[data-theme="dark"] .modal h5 {
+  color: var(--fc-text-primary);
+}
+
+[data-theme="dark"] .calendar-toolbar h5 {
+  color: var(--fc-text-primary) !important;
 }
 
 /* Theme toggle button */
