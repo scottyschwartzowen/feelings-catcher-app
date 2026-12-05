@@ -615,3 +615,63 @@ nav ul a {
 [data-theme="dark"] .reminder-group-title {
   color: var(--fc-text-primary);
 }
+
+/* ---------- Sync status on each feeling ---------- */
+.sync-line {
+  margin: 4px 0 0;
+}
+
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sync-badge.is-pending {
+  color: #bf4a00;
+}
+
+.sync-badge.is-synced {
+  color: #2e7d32;
+}
+
+[data-theme="dark"] .sync-badge.is-pending {
+  color: #ffb74d;
+}
+
+[data-theme="dark"] .sync-badge.is-synced {
+  color: #81c784;
+}
+
+/* ---------- Light mode contrast ----------
+   Materialize's pale text shades are hard to read on white. Dark mode is untouched. */
+html:not([data-theme="dark"]) .indigo-text.text-lighten-3,
+html:not([data-theme="dark"]) .indigo-text.text-lighten-2 {
+  color: #3949ab !important;
+}
+
+html:not([data-theme="dark"]) .grey-text:not([class*="text-"]) {
+  color: #666666 !important;
+}
+
+html:not([data-theme="dark"]) .yellow-text.text-darken-2 {
+  color: #8a6a00 !important;
+}
+
+html:not([data-theme="dark"]) .amber-text.text-darken-2 {
+  color: #a85f00 !important;
+}
+
+html:not([data-theme="dark"]) .deep-orange-text.text-darken-2 {
+  color: #d84315 !important;
+}
+
+html:not([data-theme="dark"]) .green-text.text-darken-2 {
+  color: #2e7d32 !important;
+}
+
+html:not([data-theme="dark"]) .deep-purple-text.text-lighten-2 {
+  color: #5e35b1 !important;
+}

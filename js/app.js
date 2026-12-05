@@ -23,7 +23,7 @@ import {
 } from "./notifications.js";
 import { startReminders } from "./reminders.js";
 import { getCurrentCoordinates, reverseGeocode } from "./location.js";
-import { feelingDetails } from "./feelingStyles.js";
+import { feelingDetails, syncBadgeHtml } from "./feelingStyles.js";
 
 // PWA: Install logic
 let installPrompt = null;
@@ -130,6 +130,7 @@ const dataSource = document.querySelector("#data-source");
 
 let editingFeelingId = null;
 let currentFeelings = [];
+let pendingIds = new Set(); // feelings with a change still waiting to reach Firestore
 let syncInProgress = false;
 let syncAgain = false;
 let currentUserId = null;
@@ -238,10 +239,26 @@ if (useCurrentLocationButton) {
 // Event Listener for sign out button
 signOutButtons.forEach((button) => {
   button.addEventListener("click", async () => {
+    button.disabled = true;
     try {
+      // Stop push notifications for this account on this device before leaving,
+      // so the next person who signs in here doesn't receive them.
+      if (
+        currentUserId &&
+        navigator.onLine &&
+        hasPushRegistration(currentUserId)
+      ) {
+        await Promise.race([
+          disablePushNotifications(currentUserId).catch((error) =>
+            console.warn("Could not turn off notifications:", error),
+          ),
+          new Promise((resolve) => setTimeout(resolve, 5000)),
+        ]);
+      }
       await signOutUser();
     } catch (error) {
       showToast(error.message);
+      button.disabled = false;
     }
   });
 });
@@ -401,6 +418,7 @@ function renderFeelings(feelings) {
                 ${where}${formatTimestamp(feeling.createdAtMs)}
               </p>
               ${reminder}
+              <p class="sync-line">${syncBadgeHtml(pendingIds.has(feeling.id))}</p>
             </div>
             <div class="col s2 m2 right-align">
               <button
@@ -617,11 +635,11 @@ async function updateSyncMessage(message) {
     console.error("Could not read the sync queue:", error);
   }
 
-  const base =
-    message ||
-    (navigator.onLine
-      ? "Showing feelings from this device."
-      : "Offline: showing feelings saved on this device.");
+  // While offline, always say so (other messages, like Firestore's cached
+  // snapshot, would otherwise hide that the device is offline).
+  const base = !navigator.onLine
+    ? "Offline: showing feelings saved on this device."
+    : message || "Showing feelings from this device.";
 
   showDataSource(
     count
@@ -630,9 +648,21 @@ async function updateSyncMessage(message) {
   );
 }
 
+// Draw the list, marking each feeling as waiting to sync or synced
+async function showFeelings(feelings) {
+  try {
+    pendingIds = new Set(
+      (await readPendingChanges(currentUserId)).map((change) => change.feelingId),
+    );
+  } catch (error) {
+    console.error("Could not read the sync queue:", error);
+  }
+  renderFeelings(feelings);
+}
+
 // Re-draw the list from IndexedDB (includes unsent changes)
 async function refreshLocalList() {
-  renderFeelings(await readAllFeelings(currentUserId));
+  await showFeelings(await readAllFeelings(currentUserId));
 }
 
 async function synchronizePendingChanges() {
@@ -682,7 +712,7 @@ async function synchronizePendingChanges() {
             serverFeelings,
             false,
           );
-          renderFeelings(merged);
+          await showFeelings(merged);
         } catch (error) {
           console.warn("Could not refresh the server list yet:", error);
         }
@@ -697,6 +727,12 @@ async function synchronizePendingChanges() {
   } finally {
     syncInProgress = false;
     await updateSyncMessage();
+    // Redraw so each card's "Waiting to sync" label becomes "Synced"
+    try {
+      await refreshLocalList();
+    } catch (error) {
+      console.error("Could not refresh the list:", error);
+    }
   }
 }
 
@@ -738,7 +774,7 @@ async function startApp(userId) {
             remoteFeelings,
             possiblyIncomplete,
           );
-          renderFeelings(merged);
+          await showFeelings(merged);
           await updateSyncMessage(
             metadata.fromCache
               ? "Showing saved feelings while Firestore checks for updates."

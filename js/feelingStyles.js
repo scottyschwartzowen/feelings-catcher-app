@@ -71,3 +71,10 @@ export function feelingDetails(tag) {
 
   return feelings[tag] || feelings.other;
 }
+
+// "Waiting to sync" / "Synced" label shown on each saved feeling
+export function syncBadgeHtml(isPending) {
+  return isPending
+    ? '<span class="sync-badge is-pending"><i class="material-icons tiny">sync</i> Waiting to sync</span>'
+    : '<span class="sync-badge is-synced"><i class="material-icons tiny">cloud_done</i> Synced</span>';
+}

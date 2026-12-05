@@ -1,7 +1,7 @@
 import { requiredSignedInUser } from "./auth.js";
 import { readAllFeelings, mergeServerFeelings, readPendingChanges } from "./idb-storage.js";
 import { loadFeelingsFromServer } from "./feelingsService.js";
-import { feelingDetails } from "./feelingStyles.js";
+import { feelingDetails, syncBadgeHtml } from "./feelingStyles.js";
 import {
   groupByDay,
   buildMonthCells,
@@ -27,6 +27,7 @@ const today = new Date();
 let viewYear = today.getFullYear();
 let viewMonth = today.getMonth();
 let days = {}; // "YYYY-MM-DD" -> feelings on that day
+let pendingIds = new Set(); // feelings still waiting to reach Firestore
 let sheetInstance = null;
 let lastTrigger = null;
 
@@ -161,6 +162,7 @@ function entryCard(feeling) {
             <i class="material-icons tiny">schedule</i> ${where}${time}
           </p>
           ${reminder}
+          <p class="sync-line">${syncBadgeHtml(pendingIds.has(feeling.id))}</p>
           <a class="btn-flat edit-link"
             href="../index.html#edit=${encodeURIComponent(feeling.id)}">
             <i class="material-icons left">edit</i>Edit
@@ -241,8 +243,19 @@ if (todayButton) {
 
 // Show what is on this device straight away, then refresh from Firestore when
 // that is safe (online, and nothing waiting to be sent).
+async function loadPendingIds(userId) {
+  try {
+    pendingIds = new Set(
+      (await readPendingChanges(userId)).map((change) => change.feelingId),
+    );
+  } catch (error) {
+    console.error("Could not read the sync queue:", error);
+  }
+}
+
 async function startCalendar(userId) {
   try {
+    await loadPendingIds(userId);
     setFeelings(await readAllFeelings(userId));
   } catch (error) {
     console.error("Could not read feelings from this device:", error);
@@ -251,9 +264,10 @@ async function startCalendar(userId) {
 
   if (!navigator.onLine) return;
   try {
-    if ((await readPendingChanges(userId)).length) return;
+    if (pendingIds.size) return;
     const serverFeelings = await loadFeelingsFromServer(userId);
     setFeelings(await mergeServerFeelings(userId, serverFeelings, false));
+    pendingIds = new Set();
   } catch (error) {
     console.warn("Could not refresh the calendar from Firestore yet:", error);
   }

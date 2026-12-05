@@ -18,8 +18,8 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 firebase.messaging(); // lets Firebase show push notifications while the app is closed
 
-const STATIC_CACHE = "feelings-catcher-static-v15";
-const DYNAMIC_CACHE = "feelings-catcher-dynamic-v15";
+const STATIC_CACHE = "feelings-catcher-static-v16";
+const DYNAMIC_CACHE = "feelings-catcher-dynamic-v16";
 const CACHE_PREFIX = "feelings-catcher-";
 const APP_SHELL_CACHE = `${STATIC_CACHE}-shell`;
 const CURRENT_CACHES = [APP_SHELL_CACHE, DYNAMIC_CACHE];
@@ -29,6 +29,9 @@ const APP_SHELL_FILES = [
   "/",
   "/index.html",
   "/pages/offline.html", // simple fallback page
+  "/pages/calendar.html",
+  "/pages/profile.html",
+  "/pages/contact.html",
   "/manifest.json",
   "/css/styles.css",
   "/css/materialize.min.css",
