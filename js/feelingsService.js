@@ -70,7 +70,7 @@ export async function syncFeelingChange(userId, change) {
     ownerUid: userId,
     feelingTag: data.feelingTag,
     entry: data.entry,
-    location: data.location,
+    location: data.location || "",
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,
     reminderAtMs: data.reminderAtMs ?? null,

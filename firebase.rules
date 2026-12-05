@@ -2,6 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /feelings/{id} {
+      // Optional fields: place name, coordinates and a one-time reminder
+      function validExtras(d) {
+        return (!('location' in d) || (d.location is string && d.location.size() <= 300))
+            && (!('latitude' in d) || d.latitude == null || d.latitude is number)
+            && (!('longitude' in d) || d.longitude == null || d.longitude is number)
+            && (!('reminderAtMs' in d) || d.reminderAtMs == null || d.reminderAtMs is number);
+      }
+
       allow read: if request.auth != null
                   && resource.data.ownerUid == request.auth.uid;
       allow create: if request.auth != null
@@ -9,12 +17,14 @@ service cloud.firestore {
                     && request.resource.data.title is string
                     && request.resource.data.title.size() <= 200
                     && request.resource.data.entry is string
-                    && request.resource.data.entry.size() <= 5000;
+                    && request.resource.data.entry.size() <= 5000
+                    && validExtras(request.resource.data);
       allow update: if request.auth != null
                     && resource.data.ownerUid == request.auth.uid
                     && request.resource.data.ownerUid == request.auth.uid
                     && request.resource.data.title.size() <= 200
-                    && request.resource.data.entry.size() <= 5000;
+                    && request.resource.data.entry.size() <= 5000
+                    && validExtras(request.resource.data);
       allow delete: if request.auth != null
                     && (resource == null || resource.data.ownerUid == request.auth.uid);
     }

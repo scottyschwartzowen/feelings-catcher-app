@@ -368,3 +368,10 @@ body.auth-pending main {
 [data-theme="dark"] #disable-notifications:hover {
   background-color: rgba(197, 202, 233, 0.12);
 }
+
+/* Reminder date and time inputs in the new-feeling form (dark mode) */
+[data-theme="dark"] #feeling-form input[type="date"],
+[data-theme="dark"] #feeling-form input[type="time"] {
+  color-scheme: dark;
+  color: var(--fc-text-primary);
+}

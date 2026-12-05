@@ -15,21 +15,25 @@ export function getCurrentCoordinates() {
           longitude: position.coords.longitude,
         });
       },
-      () => {
+      (error) => {
+        // error.code: 1 = permission denied, 2 = position unavailable, 3 = timeout
+        const messages = {
+          1: "Location permission was denied. Allow it in your browser settings.",
+          2: "Your location could not be determined. Check your connection or GPS.",
+          3: "Finding your location took too long. Please try again.",
+        };
         reject(
-          new Error(
-            "Location was not available. Check the browser permission.",
-          ),
+          new Error(messages[error.code] || "Location was not available."),
         );
       },
-      { timeout: 10000, enableHighAccuracy: true },
+      { timeout: 10000, enableHighAccuracy: true, maximumAge: 60000 },
     );
   });
 }
 
 // Loads the Google Maps API, reusing it if already loaded or currently loading.
 function loadGoogleMaps() {
-  if (window.google?.maps.Geocoder) return Promise.resolve();
+  if (window.google?.maps?.Geocoder) return Promise.resolve();
   if (mapsLoading) return mapsLoading;
   if (!GOOGLE_MAPS_API_KEY || GOOGLE_MAPS_API_KEY.startsWith("ADD_")) {
     return Promise.reject(
@@ -43,12 +47,14 @@ function loadGoogleMaps() {
       key: GOOGLE_MAPS_API_KEY,
       libraries: "geocoding",
       callback: "feelingsCatcherMapsReady",
+      loading: "async",
       v: "weekly",
     });
     script.src =
       "https://maps.googleapis.com/maps/api/js?" + parameters.toString();
     script.async = true;
     script.onerror = () => {
+      mapsLoading = null; // allow another try (for example once back online)
       reject(new Error("Google maps could not be loaded"));
     };
     document.head.append(script);

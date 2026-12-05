@@ -3,7 +3,8 @@
     "source": "functions"
   },
   "firestore": {
-    "rules": "firebase.rules"
+    "rules": "firebase.rules",
+    "indexes": "firestore.indexes.json"
   },
   "hosting": {
     "public": ".",
@@ -19,7 +20,12 @@
     "headers": [
       {
         "source": "/sw.js",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
   }

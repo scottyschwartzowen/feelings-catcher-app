@@ -22,6 +22,7 @@ import {
   hasPushRegistration,
 } from "./notifications.js";
 import { startReminders } from "./reminders.js";
+import { getCurrentCoordinates, reverseGeocode } from "./location.js";
 
 // PWA: Install logic
 let installPrompt = null;
@@ -148,6 +149,30 @@ const locationStatus = document.querySelector("#location-status");
 const latitudeInput = document.querySelector("#latitude");
 const longitudeInput = document.querySelector("#longitude");
 const locationCoordinates = document.querySelector("#location-coordinates");
+const reminderDateInput = document.querySelector("#reminder-date");
+const reminderTimeInput = document.querySelector("#reminder-time");
+
+// Reminder date + time inputs -> one timestamp in milliseconds (or null)
+function reminderMsFromInputs() {
+  if (!reminderDateInput || !reminderDateInput.value) return null;
+  const time = reminderTimeInput?.value || "09:00";
+  const ms = new Date(`${reminderDateInput.value}T${time}`).getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
+
+// A saved timestamp -> the date and time inputs (empty when there is none)
+function fillReminderInputs(ms) {
+  if (!reminderDateInput || !reminderTimeInput) return;
+  if (typeof ms !== "number") {
+    reminderDateInput.value = "";
+    reminderTimeInput.value = "";
+    return;
+  }
+  const date = new Date(ms);
+  const pad = (n) => String(n).padStart(2, "0");
+  reminderDateInput.value = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  reminderTimeInput.value = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
 function updateCoordinateDisplay() {
   if (!locationCoordinates || !latitudeInput || !longitudeInput) return;
@@ -159,7 +184,7 @@ function updateCoordinateDisplay() {
   }
 
   // Show coordinates
-  location.Coordinates.textContent =
+  locationCoordinates.textContent =
     "Coordinates: " +
     Number(latitudeInput.value).toFixed(5) +
     ", " +
@@ -346,6 +371,12 @@ function feelingDetails(tag) {
       labelClass: "green-text text-darken-2",
       label: "CALM",
     },
+    excitement: {
+      icon: "emojipeople",
+      iconClass: "lilac-text text-darken-2",
+      labelClass: "lilac-text text-darken-2",
+      label: "EXCITEMENT",
+    },
     gratitude: {
       icon: "favorite",
       iconClass: "teal-text text-darken-2",
@@ -410,9 +441,17 @@ function renderFeelings(feelings) {
   list.innerHTML = feelings
     .map((feeling) => {
       const details = feelingDetails(feeling.feelingTag);
-      const where = feeling.context
-        ? `Logged from ${escapeHtml(feeling.context)} &nbsp;|&nbsp; `
+      const place = feeling.location || feeling.context;
+      const where = place
+        ? `<i class="material-icons tiny">place</i> ${escapeHtml(place)} &nbsp;|&nbsp; `
         : "";
+      const reminder =
+        typeof feeling.reminderAtMs === "number" && !feeling.reminderSent
+          ? `<p class="grey-text">
+                <i class="material-icons tiny">alarm</i>
+                Reminder: ${formatTimestamp(feeling.reminderAtMs)}
+              </p>`
+          : "";
 
       return `
         <div class="card-panel white feeling-card">
@@ -428,6 +467,7 @@ function renderFeelings(feelings) {
                 <i class="material-icons tiny">schedule</i>
                 ${where}${formatTimestamp(feeling.createdAtMs)}
               </p>
+              ${reminder}
             </div>
             <div class="col s2 m2 right-align">
               <button
@@ -571,12 +611,35 @@ if (form) {
     );
     const now = Date.now();
 
+    // Optional reminder: it has to be in the future
+    const reminderAtMs = reminderMsFromInputs();
+    if (reminderAtMs !== null && reminderAtMs <= now) {
+      showToast("Choose a reminder time in the future.");
+      return;
+    }
+    // A changed reminder time is sent again; an unchanged one keeps its status
+    const reminderSent =
+      reminderAtMs !== null &&
+      existing?.reminderAtMs === reminderAtMs &&
+      existing?.reminderSent === true;
+
     const feeling = {
       id: editingFeelingId || makeLocalId(),
       title: document.querySelector("#title").value.trim(),
       feelingTag: document.querySelector("#feeling-tag").value,
       entry: document.querySelector("#entry").value.trim(),
       context: existing?.context || "",
+      location: locationInput ? locationInput.value.trim() : "",
+      latitude:
+        latitudeInput && latitudeInput.value !== ""
+          ? Number(latitudeInput.value)
+          : null,
+      longitude:
+        longitudeInput && longitudeInput.value !== ""
+          ? Number(longitudeInput.value)
+          : null,
+      reminderAtMs,
+      reminderSent,
       status: "active",
       createdAtMs: existing?.createdAtMs || now,
       updatedAtMs: now,
