@@ -10,7 +10,9 @@ import {
   localDayKey,
 } from "./calendarMonth.js";
 
-const MAX_DOTS = 3;
+// Phones have narrow day boxes, so they get fewer dots before the "+N"
+const phoneScreen = window.matchMedia?.("(max-width: 600px)");
+const maxDots = () => (phoneScreen?.matches ? 2 : 3);
 
 const title = document.querySelector("#calendar-title");
 const grid = document.querySelector("#calendar-grid");
@@ -85,16 +87,17 @@ function renderMonth() {
         if (!tagsThisMonth.includes(tag)) tagsThisMonth.push(tag);
       });
 
+      const limit = maxDots();
       const dots = tags
-        .slice(0, MAX_DOTS)
+        .slice(0, limit)
         .map(
           (tag) =>
             `<span class="calendar-dot ${feelingDetails(tag).iconClass}"></span>`,
         )
         .join("");
       const more =
-        tags.length > MAX_DOTS
-          ? `<span class="calendar-more">+${tags.length - MAX_DOTS}</span>`
+        tags.length > limit
+          ? `<span class="calendar-more">+${tags.length - limit}</span>`
           : "";
 
       const count = entries.length === 1 ? "1 entry" : `${entries.length} entries`;
@@ -229,6 +232,11 @@ if (grid) {
     },
     { passive: true },
   );
+}
+
+// Redraw if the screen crosses the phone width (rotating, resizing the window)
+if (phoneScreen?.addEventListener) {
+  phoneScreen.addEventListener("change", renderMonth);
 }
 
 if (prevButton) prevButton.addEventListener("click", () => goToMonth(-1));

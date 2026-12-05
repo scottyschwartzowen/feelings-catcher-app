@@ -675,3 +675,25 @@ html:not([data-theme="dark"]) .green-text.text-darken-2 {
 html:not([data-theme="dark"]) .deep-purple-text.text-lighten-2 {
   color: #5e35b1 !important;
 }
+
+/* Keep the dots inside the day box on narrow screens */
+.calendar-dots {
+  max-width: calc(100% - 6px);
+  justify-content: center;
+}
+
+@media screen and (max-width: 600px) {
+  .calendar-dots {
+    gap: 2px;
+    bottom: 4px;
+  }
+
+  .calendar-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .calendar-more {
+    font-size: 0.55rem;
+  }
+}
