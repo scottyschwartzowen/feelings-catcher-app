@@ -66,9 +66,6 @@
               <a href="profile.html" class="grey-text text-darken-4">Profile</a>
             </li>
             <li>
-              <a href="about.html" class="grey-text text-darken-4">About</a>
-            </li>
-            <li>
               <a href="contact.html" class="grey-text text-darken-4">Contact</a>
             </li>
             <li>
@@ -113,9 +110,6 @@
         <a href="profile.html"
           ><i class="material-icons">account_circle</i>Profile</a
         >
-      </li>
-      <li>
-        <a href="about.html"><i class="material-icons">info_outline</i>About</a>
       </li>
       <li>
         <a href="contact.html"
@@ -168,66 +162,49 @@
           up.
         </p>
 
-        <div class="row valign-wrapper">
-          <div class="col s8">
-            <h5 class="grey-text text-darken-4">September 2026</h5>
-          </div>
-          <div class="col s4 right-align">
-            <span class="grey-text text-darken-1">
-              <span class="calendar-legend-dot"></span>Entry logged
-            </span>
-          </div>
+        <div class="calendar-toolbar">
+          <button
+            id="calendar-prev"
+            class="btn-flat calendar-nav-btn"
+            type="button"
+            aria-label="Previous month"
+          >
+            <i class="material-icons">chevron_left</i>
+          </button>
+          <h5 id="calendar-title" class="grey-text text-darken-4" aria-live="polite"></h5>
+          <button
+            id="calendar-next"
+            class="btn-flat calendar-nav-btn"
+            type="button"
+            aria-label="Next month"
+          >
+            <i class="material-icons">chevron_right</i>
+          </button>
         </div>
 
-        <div class="calendar-grid">
-          <div class="calendar-heading">S</div>
-          <div class="calendar-heading">M</div>
-          <div class="calendar-heading">T</div>
-          <div class="calendar-heading">W</div>
-          <div class="calendar-heading">T</div>
-          <div class="calendar-heading">F</div>
-          <div class="calendar-heading">S</div>
-
-          <div class="calendar-cell is-empty"></div>
-          <div class="calendar-cell is-empty"></div>
-          <div class="calendar-cell">1</div>
-          <div class="calendar-cell">2</div>
-          <div class="calendar-cell">3</div>
-          <div class="calendar-cell has-entry">4</div>
-          <div class="calendar-cell">5</div>
-          <div class="calendar-cell">6</div>
-          <div class="calendar-cell">7</div>
-          <div class="calendar-cell">8</div>
-          <div class="calendar-cell has-entry">9</div>
-          <div class="calendar-cell">10</div>
-          <div class="calendar-cell">11</div>
-          <div class="calendar-cell">12</div>
-          <div class="calendar-cell">13</div>
-          <div class="calendar-cell">14</div>
-          <div class="calendar-cell has-entry">15</div>
-          <div class="calendar-cell">16</div>
-          <div class="calendar-cell">17</div>
-          <div class="calendar-cell">18</div>
-          <div class="calendar-cell">19</div>
-          <div class="calendar-cell">20</div>
-          <div class="calendar-cell">21</div>
-          <div class="calendar-cell has-entry">22</div>
-          <div class="calendar-cell">23</div>
-          <div class="calendar-cell">24</div>
-          <div class="calendar-cell">25</div>
-          <div class="calendar-cell">26</div>
-          <div class="calendar-cell has-entry">27</div>
-          <div class="calendar-cell">28</div>
-          <div class="calendar-cell">29</div>
-          <div class="calendar-cell">30</div>
-          <div class="calendar-cell is-empty"></div>
-          <div class="calendar-cell is-empty"></div>
-          <div class="calendar-cell is-empty"></div>
+        <div class="center-align">
+          <button
+            id="calendar-today"
+            class="btn-flat indigo-text text-lighten-2"
+            type="button"
+            hidden
+          >
+            Back to today
+          </button>
         </div>
 
-        <p class="center-align grey-text section">
-          Static mockup for now - tapping a day will open that day's entries in
-          a later step.
+        <div id="calendar-grid" class="calendar-grid"></div>
+
+        <p id="calendar-key" class="calendar-key grey-text"></p>
+
+        <p id="calendar-empty" class="center-align grey-text section" hidden>
+          No feelings caught yet. Add one on the home page and it will show up
+          here.
+        </p>
+
+        <p class="center-align grey-text">
+          Tap a day with a dot to read that day's entries. Swipe to change
+          month.
         </p>
 
         <a
@@ -240,8 +217,20 @@
       </div>
     </main>
 
+    <!-- A day's entries slide up from the bottom -->
+    <div id="day-sheet" class="modal bottom-sheet" role="dialog" aria-labelledby="day-sheet-title">
+      <div class="modal-content">
+        <h5 id="day-sheet-title"></h5>
+        <div id="day-sheet-entries"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-close btn-flat">Close</button>
+      </div>
+    </div>
+
     <script src="../js/materialize.min.js"></script>
     <script src="../js/ui.js"></script>
     <script type="module" src="../js/app.js"></script>
+    <script type="module" src="../js/calendar.js"></script>
   </body>
 </html>

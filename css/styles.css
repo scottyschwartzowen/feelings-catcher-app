@@ -463,3 +463,40 @@ body.auth-pending main {
   color-scheme: dark;
   color: var(--fc-text-primary);
 }
+
+/* Calendar: light buttons on dark backgrounds (Materialize's flat buttons are dark grey) */
+[data-theme="dark"] .calendar-nav-btn,
+[data-theme="dark"] .calendar-nav-btn .material-icons,
+[data-theme="dark"] #calendar-today,
+[data-theme="dark"] #day-sheet .edit-link,
+[data-theme="dark"] #day-sheet .edit-link .material-icons,
+[data-theme="dark"] #day-sheet .modal-close {
+  color: var(--fc-accent) !important;
+}
+
+[data-theme="dark"] .calendar-nav-btn:hover,
+[data-theme="dark"] #calendar-today:hover,
+[data-theme="dark"] #day-sheet .edit-link:hover,
+[data-theme="dark"] #day-sheet .modal-close:hover {
+  background-color: rgba(159, 168, 218, 0.15);
+}
+
+/* Calendar days: lighter than the card so every day shows, even in empty months */
+[data-theme="dark"] .calendar-cell {
+  background: #2e2d52;
+  box-shadow: inset 0 0 0 1px rgba(159, 168, 218, 0.18);
+  color: #c9cbe6;
+}
+
+[data-theme="dark"] .calendar-cell.is-empty {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Days with entries stand out from plain days */
+[data-theme="dark"] .calendar-cell.has-entry,
+[data-theme="dark"] button.calendar-cell.has-entry:focus {
+  background: #3c3b86;
+  box-shadow: inset 0 0 0 1px rgba(159, 168, 218, 0.45);
+  color: #f4f3fa;
+}

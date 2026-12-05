@@ -23,6 +23,7 @@ import {
 } from "./notifications.js";
 import { startReminders } from "./reminders.js";
 import { getCurrentCoordinates, reverseGeocode } from "./location.js";
+import { feelingDetails } from "./feelingStyles.js";
 
 // PWA: Install logic
 let installPrompt = null;
@@ -330,80 +331,6 @@ function escapeHtml(value = "") {
 function makeLocalId() {
   if (crypto.randomUUID) return crypto.randomUUID();
   return `feeling-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-// Feelings (not categories per lecture example)
-function feelingDetails(tag) {
-  const feelings = {
-    anxiety: {
-      icon: "psychology",
-      iconClass: "purple-text text-darken-2",
-      labelClass: "purple-text text-darken-2",
-      label: "ANXIETY",
-    },
-    anger: {
-      icon: "local_fire_department",
-      iconClass: "red-text text-darken-2",
-      labelClass: "red-text text-darken-2",
-      label: "ANGER",
-    },
-    stress: {
-      icon: "bolt",
-      iconClass: "deep-orange-text text-darken-2",
-      labelClass: "deep-orange-text text-darken-2",
-      label: "STRESS",
-    },
-    fear: {
-      icon: "warning",
-      iconClass: "pink-text text-darken-2",
-      labelClass: "pink-text text-darken-2",
-      label: "FEAR",
-    },
-    sadness: {
-      icon: "water_drop",
-      iconClass: "blue-text text-darken-2",
-      labelClass: "blue-text text-darken-2",
-      label: "SADNESS",
-    },
-    calm: {
-      icon: "spa",
-      iconClass: "green-text text-darken-2",
-      labelClass: "green-text text-darken-2",
-      label: "CALM",
-    },
-    excitement: {
-      icon: "emoji_people",
-      iconClass: "deep-purple-text text-lighten-2",
-      labelClass: "deep-purple-text text-lighten-2",
-      label: "EXCITEMENT",
-    },
-    gratitude: {
-      icon: "favorite",
-      iconClass: "teal-text text-darken-2",
-      labelClass: "teal-text text-darken-2",
-      label: "GRATITUDE",
-    },
-    joy: {
-      icon: "sentiment_satisfied",
-      iconClass: "amber-text text-darken-2",
-      labelClass: "amber-text text-darken-2",
-      label: "JOY",
-    },
-    bewilderment: {
-      icon: "mood",
-      iconClass: "yellow-text text-darken-2",
-      labelClass: "yellow-text text-darken-2",
-      label: "BEWILDERMENT",
-    },
-    other: {
-      icon: "label",
-      iconClass: "grey-text text-darken-2",
-      labelClass: "grey-text text-darken-2",
-      label: "OTHER",
-    },
-  };
-
-  return feelings[tag] || feelings.other;
 }
 
 // Format timestamp
@@ -773,6 +700,19 @@ async function synchronizePendingChanges() {
   }
 }
 
+// The calendar links here as index.html#edit=<id>. Open that feeling in the form.
+// (A #hash rather than ?query so the offline cache still matches the page.)
+function openEditFromLink() {
+  const match = window.location.hash.match(/^#edit=(.+)$/);
+  if (!match) return;
+  history.replaceState(
+    null,
+    "",
+    window.location.pathname + window.location.search,
+  );
+  startEdit(decodeURIComponent(match[1]));
+}
+
 // Show the local list immediately, then merge Firestore data as it arrives.
 async function startApp(userId) {
   currentUserId = userId;
@@ -780,6 +720,7 @@ async function startApp(userId) {
   try {
     await refreshLocalList();
     await updateSyncMessage();
+    openEditFromLink();
   } catch (error) {
     console.error("Could not open the local database:", error);
     showDataSource("Local storage could not be opened on this device.");
