@@ -140,7 +140,76 @@ const disablePushNotificationsButton = document.querySelector(
   "#disable-notifications",
 );
 const notificationStatus = document.querySelector("#notification-status");
+const useCurrentLocationButton = document.querySelector(
+  "#use-current-location",
+);
+const locationInput = document.querySelector("#location");
+const locationStatus = document.querySelector("#location-status");
+const latitudeInput = document.querySelector("#latitude");
+const longitudeInput = document.querySelector("#longitude");
+const locationCoordinates = document.querySelector("#location-coordinates");
 
+function updateCoordinateDisplay() {
+  if (!locationCoordinates || !latitudeInput || !longitudeInput) return;
+
+  if (latitudeInput.value === "" || longitudeInput.value === "") {
+    locationCoordinates.hidden = true;
+    locationCoordinates.textContent = "";
+    return;
+  }
+
+  // Show coordinates
+  location.Coordinates.textContent =
+    "Coordinates: " +
+    Number(latitudeInput.value).toFixed(5) +
+    ", " +
+    Number(longitudeInput.value).toFixed(5);
+  locationCoordinates.hidden = false;
+}
+
+// If place changes caches clears the coordinates
+if (locationInput) {
+  // A manually changed place name no longer matches the saved coordinates.
+  locationInput.addEventListener("input", () => {
+    if (latitudeInput) latitudeInput.value = "";
+    if (longitudeInput) longitudeInput.value = "";
+    updateCoordinateDisplay();
+  });
+}
+
+// Show coordinates if found with message and button hidden or shown
+if (useCurrentLocationButton) {
+  useCurrentLocationButton.addEventListener("click", async () => {
+    useCurrentLocationButton.disabled = true;
+    locationStatus.textContent = "Finding your location...";
+
+    try {
+      const { latitude, longitude } = await getCurrentCoordinates();
+      latitudeInput.value = latitude;
+      longitudeInput.value = longitude;
+      locationInput.value =
+        Number(latitude).toFixed(5) + ", " + Number(longitude).toFixed(5);
+      updateCoordinateDisplay();
+
+      try {
+        locationInput.value = await reverseGeocode(latitude, longitude);
+        locationStatus.textContent =
+          "Address found. You can edit it if needed.";
+      } catch (error) {
+        locationStatus.textContent =
+          "Coordinates saved. Address lookup failed, so you can enter a place name yourself.";
+        console.warn("Reverse geocoding failed:", error);
+      }
+    } catch (error) {
+      locationStatus.textContent = error.message;
+    } finally {
+      useCurrentLocationButton.disabled = false;
+      if (typeof M !== "undefined") M.updateTextFields();
+    }
+  });
+}
+
+// Event Listener for sign out button
 signOutButtons.forEach((button) => {
   button.addEventListener("click", async () => {
     try {
@@ -457,12 +526,14 @@ function startEdit(id) {
 // Form reset
 function resetFormState() {
   editingFeelingId = null;
+  if (!form) return;
   form.reset();
 
-  formTitle.textContent = "Catch a New Feeling";
-  saveButton.innerHTML =
-    'Catch This Feeling<i class="material-icons right">check</i>';
-  cancelEditButton.hidden = true;
+  if (formTitle) formTitle.textContent = "Catch a New Feeling";
+  if (saveButton)
+    saveButton.innerHTML =
+      'Catch This Feeling<i class="material-icons right">check</i>';
+  if (cancelEditButton) cancelEditButton.hidden = true;
 
   if (typeof M !== "undefined") {
     M.updateTextFields();
