@@ -372,9 +372,9 @@ function feelingDetails(tag) {
       label: "CALM",
     },
     excitement: {
-      icon: "emojipeople",
-      iconClass: "lilac-text text-darken-2",
-      labelClass: "lilac-text text-darken-2",
+      icon: "emoji_people",
+      iconClass: "deep-purple-text text-lighten-2",
+      labelClass: "deep-purple-text text-lighten-2",
       label: "EXCITEMENT",
     },
     gratitude: {
@@ -388,6 +388,12 @@ function feelingDetails(tag) {
       iconClass: "amber-text text-darken-2",
       labelClass: "amber-text text-darken-2",
       label: "JOY",
+    },
+    bewilderment: {
+      icon: "mood",
+      iconClass: "yellow-text text-darken-2",
+      labelClass: "yellow-text text-darken-2",
+      label: "BEWILDERMENT",
     },
     other: {
       icon: "label",

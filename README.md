@@ -2,7 +2,7 @@
 
 ## Description
 
-Feelings Catcher is a voice-first feelings journal. It helps you notice an intense feeling in the moment, name it, and file it away as a journal entry, so you can look back later and see patterns in what you were doing whenever that feeling showed up.
+Feelings Catcher is a voice-first feelings journal. It helps you notice an intense feeling in the moment, name it, and file it away as a journal entry, so you can look back later and see patterns in what you were doing and where you were whenever that feeling showed up.
 
 It is designed for anyone who wants a quick, low-friction way to check in with their emotions, such as people practicing emotional awareness or tracking stress and anxiety over time.
 
@@ -13,8 +13,9 @@ The app is built with plain HTML, CSS, and JavaScript using Materialize CSS (hos
 - **Accounts:** email and password sign-in with Firebase Authentication. Each person sees only their own feelings.
 - **Create, read, update and delete feelings** that work online and offline.
 - **Offline-first storage:** every change is saved on the device first, then synchronized to Firebase.
-- **Reminders:** an optional daily reminder to catch a feeling and a weekly check-in, configured on the Profile page.
-- **Push notifications:** an optional notification on your other devices when a feeling is added to your account.
+- **Location:** optionally add a place to a feeling, typed in or filled in with "Use my current location" (the latitude and longitude are saved with it).
+- **Reminders:** an optional daily reminder and weekly check-in on the Profile page, plus an optional one-time reminder on any feeling.
+- **Push notifications:** an optional notification on your other devices when a feeling is added to your account, and when a feeling reminder is due.
 - **Profile page:** shows your name and email and lets you change your display name.
 
 ## How Firebase Is Used
@@ -29,9 +30,14 @@ The app is built with plain HTML, CSS, and JavaScript using Materialize CSS (hos
 | `users/{uid}`                                | The signed-in user's reminder settings                        |
 | `users/{uid}/notificationInstallations/{id}` | One document per device that has push notifications turned on |
 
-Firestore security rules (`firebase.rules`) make sure a signed-in user can read and change only their own feelings, settings and device registrations, and they limit the size of a title and an entry.
+A feeling document holds its title, feeling type, entry, optional place name and coordinates, an optional reminder time, and its timestamps.
 
-**Cloud Messaging and Cloud Functions.** When a new `feelings` document is created, the `notifyOwnerAboutFeeling` function looks up the owner's registered devices and sends each one a push notification.
+Firestore security rules (`firebase.rules`) make sure a signed-in user can read and change only their own feelings, settings and device registrations. They limit the size of a title and an entry and check the location and reminder fields.
+
+**Cloud Messaging and Cloud Functions.**
+
+- When a new `feelings` document is created, the `notifyOwnerAboutFeeling` function looks up the owner's registered devices and sends each one a push notification.
+- A second function, `sendDueReminders`, runs every minute and sends a push notification for any feeling whose reminder time has passed, then marks that reminder as sent. It needs the Blaze plan and the composite index defined in `firestore.indexes.json`.
 
 **Hosting** serves the app over HTTPS, which service workers and push notifications require.
 
@@ -82,8 +88,13 @@ The line under _Recent Feelings_ shows where the list came from and how many cha
 
 ## Reminders and Push Notifications
 
-- **Reminders** (Profile page): turn on a daily reminder and a weekly check-in and choose the time. They are shown on this device while Feelings Catcher is open in a browser tab or the installed app. Settings are saved to your account.
-- **Push notifications** (home page, _Enable_): registers this device so you are notified when a feeling is added to your account, even if the app is in the background or closed. A notification is not shown while the app tab is in the foreground.
+- **Daily and weekly reminders** (Profile page): habit nudges shown on this device while Feelings Catcher is open in a browser tab or the installed app. Settings are saved to your account.
+- **Feeling reminders** (feeling form): choose a date and time and you get a push notification then, even if the app is closed. This needs notifications turned on for the device.
+- **New-feeling notifications** (home page, _Enable_): registers this device so you are notified when a feeling is added to your account, even if the app is in the background or closed. A notification is not shown while the app tab is in the foreground.
+
+## Location and Privacy
+
+Location is optional. If you use it, the place name and coordinates are saved with that feeling in your account, and only you can read them.
 
 ## Setup
 
@@ -91,7 +102,8 @@ The line under _Recent Feelings_ shows where the list came from and how many cha
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project and add a **Web app**. Enable **Email/Password** under Authentication, create a **Firestore** database, and generate a **Web Push certificate** (VAPID key) under Project settings → Cloud Messaging. Cloud Functions need the **Blaze** plan.
 2. Copy the web config into `js/firebaseConfig.js` and into the `firebaseConfig` object at the top of `sw.js`. Paste the VAPID public key into `js/notifications.js`, and set `APP_URL` in `functions/index.js` to your deployed `https://` address.
-3. Install the function packages:
+3. In [Google Cloud Console](https://console.cloud.google.com), create an API key with the **Maps JavaScript API** and **Geocoding API** enabled. Restrict it to your site addresses (HTTP referrers), then paste it into `GOOGLE_MAPS_API_KEY` in `js/location.js`.
+4. Install the function packages:
 
    ```bash
    cd functions
@@ -99,4 +111,12 @@ The line under _Recent Feelings_ shows where the list came from and how many cha
    cd ..
    ```
 
-4. Run locally with a static server such as the VS Code
+5. Run locally with a static server such as the VS Code Live Server extension, or deploy to Firebase Hosting.
+6. Deploy everything from the project root (the folder with `firebase.json`):
+
+   ```bash
+   firebase login
+   firebase deploy --only firestore,functions,hosting
+   ```
+
+   The first deploy of a scheduled function can take a few minutes while Google sets up Cloud Scheduler. If it fails on a permissions error, wait a few minutes and run it again.
