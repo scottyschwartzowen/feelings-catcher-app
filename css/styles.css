@@ -26,6 +26,20 @@ body {
   cursor: not-allowed;
 }
 
+/* Keep the mic button a circle: without this the flex row squeezes it into an oval */
+.voice-placeholder .btn-floating {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.voice-placeholder .btn-floating i {
+  width: 100%;
+  line-height: 40px;
+  text-align: center;
+}
+
 .voice-placeholder-text {
   font-size: 0.85rem;
   line-height: 1.3rem;
@@ -499,4 +513,105 @@ body.auth-pending main {
   background: #3c3b86;
   box-shadow: inset 0 0 0 1px rgba(159, 168, 218, 0.45);
   color: #f4f3fa;
+}
+
+/* ---------- Hover states (mouse only, so touch screens don't get stuck highlights) ----------
+   Materialize's .indigo.darken-3 uses !important, which blocked its own hover colour,
+   and its flat buttons have no hover background at all. */
+.btn-flat,
+.btn,
+.btn-small,
+.btn-floating,
+.calendar-cell,
+nav ul a {
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
+}
+
+@media (hover: hover) {
+  /* Blue buttons get a lighter blue */
+  .btn.indigo.darken-3:hover:not(:disabled),
+  .btn-small.indigo.darken-3:hover:not(:disabled),
+  .btn-large.indigo.darken-3:hover:not(:disabled),
+  .btn-floating.indigo.darken-3:hover:not(:disabled) {
+    background-color: #3f51b5 !important;
+  }
+
+  /* Flat buttons (edit, delete, close, turn off, theme toggle) get a soft tint */
+  .btn-flat:hover:not(:disabled) {
+    background-color: rgba(40, 53, 147, 0.12);
+  }
+
+  /* The delete button turns red so it is clear what it does */
+  .feeling-card .delete-feeling:hover .material-icons {
+    color: #e53935 !important;
+  }
+
+  /* Calendar days with entries */
+  button.calendar-cell.has-entry:hover {
+    background: #d5d9f2;
+    box-shadow: inset 0 0 0 1px #3949ab;
+  }
+
+  [data-theme="dark"] .btn.indigo.darken-3:hover:not(:disabled),
+  [data-theme="dark"] .btn-small.indigo.darken-3:hover:not(:disabled),
+  [data-theme="dark"] .btn-large.indigo.darken-3:hover:not(:disabled),
+  [data-theme="dark"] .btn-floating.indigo.darken-3:hover:not(:disabled) {
+    background-color: #4352b8 !important;
+  }
+
+  [data-theme="dark"] .btn-flat:hover:not(:disabled) {
+    background-color: rgba(159, 168, 218, 0.18);
+  }
+
+  [data-theme="dark"] .feeling-card .delete-feeling:hover .material-icons {
+    color: #ef9a9a !important;
+  }
+
+  [data-theme="dark"] nav ul a:hover {
+    background-color: rgba(159, 168, 218, 0.15);
+  }
+
+  [data-theme="dark"] button.calendar-cell.has-entry:hover {
+    background: #4a49a0;
+    box-shadow: inset 0 0 0 1px rgba(159, 168, 218, 0.8);
+  }
+}
+
+/* Reminder fields and their note, grouped in one box inside the feeling form */
+.reminder-group {
+  border: 1px solid #d5d8ec;
+  border-radius: 8px;
+  background: rgba(40, 53, 147, 0.04);
+  padding: 12px 16px 4px;
+  margin: 20px 0;
+}
+
+.reminder-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.reminder-group .row {
+  margin-bottom: 0;
+}
+
+.reminder-group-note {
+  font-size: 0.85rem;
+  line-height: 1.3rem;
+  margin: 4px 0 12px;
+}
+
+[data-theme="dark"] .reminder-group {
+  border-color: rgba(159, 168, 218, 0.3);
+  background: rgba(159, 168, 218, 0.06);
+}
+
+[data-theme="dark"] .reminder-group-title {
+  color: var(--fc-text-primary);
 }

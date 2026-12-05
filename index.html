@@ -415,35 +415,29 @@
           <label for="entry">Write what you're feeling</label>
         </div>
 
-        <!-- Optional Reminder -->
-        <div class="row">
-          <div class="input-field col s12 m6">
-            <input id="reminder-date" type="date" />
-            <label class="active" for="reminder-date">Reminder Date</label>
+        <!-- Optional Reminder: the date, time and note are grouped in one box -->
+        <div
+          class="reminder-group"
+          role="group"
+          aria-labelledby="reminder-group-title"
+        >
+          <p id="reminder-group-title" class="reminder-group-title">
+            <i class="material-icons tiny">alarm</i>
+            Reminder (optional)
+          </p>
+          <div class="row">
+            <div class="input-field col s12 m6">
+              <input id="reminder-date" type="date" />
+              <label class="active" for="reminder-date">Reminder Date</label>
+            </div>
+            <div class="input-field col s12 m6">
+              <input id="reminder-time" type="time" />
+              <label class="active" for="reminder-time">Reminder Time</label>
+            </div>
           </div>
-          <div class="input-field col s12 m6">
-            <input id="reminder-time" type="time" />
-            <label class="active" for="reminder-time">Reminder Time</label>
-          </div>
-        </div>
-        <p class="grey-text text-darken-1">
-          Reminders are optional. Turn on notifications on the home page to receive them.
-        </p>
-
-        <!-- Voice capture placeholder -->
-        <div class="voice-placeholder">
-          <button
-            class="btn-floating indigo lighten-3 disabled"
-            type="button"
-            disabled
-            aria-label="Voice capture coming soon"
-          >
-            <i class="material-icons">mic</i>
-          </button>
-          <span class="grey-text text-darken-1 voice-placeholder-text">
-            Voice capture is coming in a future update &mdash; for now, type
-            your entry.
-          </span>
+          <p class="reminder-group-note grey-text text-darken-1">
+            Turn on notifications on the home page to receive reminders.
+          </p>
         </div>
 
         <!-- Submit Button -->
@@ -458,6 +452,21 @@
           <button type="button" id="cancel-edit" class="btn-flat" hidden>
             Cancel
           </button>
+        </div>
+        <!-- Voice capture placeholder -->
+        <div class="voice-placeholder">
+          <button
+            class="btn-floating indigo lighten-3 disabled"
+            type="button"
+            disabled
+            aria-label="Voice capture coming soon"
+          >
+            <i class="material-icons">mic</i>
+          </button>
+          <span class="grey-text text-darken-1 voice-placeholder-text">
+            Voice capture is coming in a future update &mdash; for now, type
+            your entry.
+          </span>
         </div>
       </form>
     </div>
