@@ -503,11 +503,17 @@ function startEdit(id) {
   form.querySelector("#title").value = feeling.title || "";
   form.querySelector("#feeling-tag").value = feeling.feelingTag || "";
   form.querySelector("#entry").value = feeling.entry || "";
+  form.querySelector("#location").value = feeling.location || "";
+  latitudeInput.value = feeling.latitude ?? "";
+  longitudeInput.value = feeling.longitude ?? "";
+  fillReminderInputs(feeling.reminderAtMs);
+  updateCoordinateDisplay();
 
-  formTitle.textContent = "Edit Feeling";
-  saveButton.innerHTML =
-    'Save Changes <i class="material-icons right">save</i>';
-  cancelEditButton.hidden = false;
+  if (formTitle) formTitle.textContent = "Edit Feeling";
+  if (saveButton)
+    saveButton.innerHTML =
+      'Save Changes <i class="material-icons right">save</i>';
+  if (cancelEditButton) cancelEditButton.hidden = false;
 
   if (typeof M !== "undefined") {
     M.updateTextFields();
@@ -528,6 +534,9 @@ function resetFormState() {
   editingFeelingId = null;
   if (!form) return;
   form.reset();
+  fillReminderInputs(null);
+  if (locationStatus) locationStatus.textContent = "";
+  updateCoordinateDisplay();
 
   if (formTitle) formTitle.textContent = "Catch a New Feeling";
   if (saveButton)
