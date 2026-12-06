@@ -681,7 +681,9 @@ async function updateSyncMessage(message) {
 async function showFeelings(feelings) {
   try {
     pendingIds = new Set(
-      (await readPendingChanges(currentUserId)).map((change) => change.feelingId),
+      (await readPendingChanges(currentUserId)).map(
+        (change) => change.feelingId,
+      ),
     );
   } catch (error) {
     console.error("Could not read the sync queue:", error);
