@@ -1,21 +1,23 @@
-// Every function below takes the signed-in user's id FIRST, because each user
-// gets their own local database on this device.
+// Every function below takes the signed-in user's id FIRST, because each user gets their own local database on this device.
 const DATABASE_NAME = "feelings-catcher-local";
 const DATABASE_VERSION = 2;
 const STORE_NAME = "feelings";
 const PENDING_STORE = "pendingChanges";
 
+// Creates a unique ID for a pending change, with a timestamp-based fallback.
 function createChangeId() {
   if (crypto.randomUUID) return crypto.randomUUID();
   return `change-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+// Sorts feelings so the newest entries appear first.
 function newestFirst(feelings) {
   return [...feelings].sort(
     (a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0),
   );
 }
 
+// Opens a user's IndexedDB database and creates or upgrades its required stores.
 function openDatabase(userId) {
   return new Promise((resolve, reject) => {
     if (!userId) {
@@ -45,6 +47,7 @@ function openDatabase(userId) {
   });
 }
 
+// Reads all stored feelings for a user and returns them newest first.
 export async function readAllFeelings(userId) {
   const db = await openDatabase(userId);
 
@@ -59,6 +62,7 @@ export async function readAllFeelings(userId) {
   });
 }
 
+// Replaces all locally stored feelings for a user with the provided list.
 export async function replaceFeelings(userId, feelings) {
   const db = await openDatabase(userId);
   return new Promise((resolve, reject) => {
@@ -169,8 +173,7 @@ export async function readPendingChanges(userId) {
   });
 }
 
-// Remove a change only if it is still the version we just synced,
-// so an edit made while syncing is not lost.
+// Remove a change only if it is still the version we just synced,so an edit made while syncing is not lost.
 export async function removeSyncedChange(userId, feelingId, changeId) {
   const db = await openDatabase(userId);
 

@@ -11,6 +11,7 @@ import {
   showReminderNotification,
 } from "./reminders.js";
 
+// Query Selectors
 const profileName = document.querySelector("#profile-name");
 const memberSince = document.querySelector("#member-since");
 const displayNameInput = document.querySelector("#display-name");
@@ -28,6 +29,7 @@ const testButton = document.querySelector("#test-notification");
 let currentUser = null;
 let settings = structuredClone(DEFAULT_SETTINGS);
 
+// Escapes HTML characters so profile text is displayed safely.
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -35,6 +37,7 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;");
 }
 
+// Shows a profile status message as a Materialize toast or console log.
 function showToast(message) {
   if (typeof M !== "undefined") {
     M.toast({ html: escapeHtml(message) });
@@ -48,6 +51,7 @@ function nameFor(user) {
   return user.displayName || (user.email || "").split("@")[0] || "Friend";
 }
 
+// Populates the profile fields and membership date with the current user's data.
 function showUser(user) {
   profileName.textContent = nameFor(user);
   displayNameInput.value = user.displayName || "";
@@ -65,6 +69,7 @@ function showUser(user) {
   if (typeof M !== "undefined") M.updateTextFields();
 }
 
+// Handles saving and updating the user's display name.
 saveNameButton.addEventListener("click", async () => {
   const name = displayNameInput.value.trim();
   if (!name) {
@@ -104,6 +109,7 @@ function describePermission() {
   return "Reminders appear on this device while Feelings Catcher is open, in a browser tab or the installed app.";
 }
 
+// Displays the saved reminder and push-notification settings on the profile page.
 function renderSettings() {
   dailyToggle.checked = settings.dailyReminder.enabled;
   dailyTime.value = settings.dailyReminder.time;
@@ -119,11 +125,13 @@ function renderSettings() {
   if (typeof M !== "undefined") M.updateTextFields();
 }
 
+// Saves reminder settings for the current user and refreshes their display.
 function persist() {
   if (currentUser) settings = saveSettings(currentUser.uid, settings);
   renderSettings();
 }
 
+// Enables or disables a reminder after checking notification permission.
 async function onToggle(key, checkbox, label) {
   if (checkbox.checked) {
     const permission = await ensurePermission();
@@ -144,6 +152,7 @@ async function onToggle(key, checkbox, label) {
   showToast(`${label} reminder turned ${checkbox.checked ? "on" : "off"}.`);
 }
 
+// Connects the daily and weekly reminder toggles to their settings handlers.
 dailyToggle.addEventListener("change", () =>
   onToggle("dailyReminder", dailyToggle, "Daily"),
 );
@@ -151,23 +160,27 @@ weeklyToggle.addEventListener("change", () =>
   onToggle("weeklyReminder", weeklyToggle, "Weekly"),
 );
 
+// Updates and saves the daily reminder time when it changes.
 dailyTime.addEventListener("change", () => {
   if (!dailyTime.value) return;
   settings.dailyReminder.time = dailyTime.value;
   persist();
 });
 
+// Updates and saves the selected day for the weekly reminder.
 weeklyDay.addEventListener("change", () => {
   settings.weeklyReminder.day = Number(weeklyDay.value);
   persist();
 });
 
+// Updates and saves the weekly reminder time when it changes.
 weeklyTime.addEventListener("change", () => {
   if (!weeklyTime.value) return;
   settings.weeklyReminder.time = weeklyTime.value;
   persist();
 });
 
+// Sends a test reminder notification after verifying notification permission.
 testButton.addEventListener("click", async () => {
   const permission = await ensurePermission();
   if (permission !== "granted") {

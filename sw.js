@@ -103,6 +103,7 @@ function isFirestoreRequest(url) {
   return url.hostname === "firestore.googleapis.com";
 }
 
+// Allows approved external hosts for Firebase and Google Fonts assets.
 function isApprovedExternalAsset(url) {
   return [
     "www.gstatic.com", // Firebase SDK modules
@@ -111,6 +112,7 @@ function isApprovedExternalAsset(url) {
   ].includes(url.hostname);
 }
 
+// Determines whether a network request is eligible for runtime caching.
 function shouldRuntimeCache(request, url) {
   const cacheableDestinations = new Set([
     "document",

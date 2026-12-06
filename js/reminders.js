@@ -15,6 +15,7 @@ const MESSAGES = {
   },
 };
 
+// Checks whether browser notifications are supported.
 export function notificationsSupported() {
   return "Notification" in window;
 }
@@ -34,6 +35,7 @@ export async function ensurePermission() {
   return Notification.permission;
 }
 
+// Displays a reminder notification through the service worker or browser notification API.
 export async function showReminderNotification({ title, body, tag }) {
   if (permissionState() !== "granted") return false;
 
@@ -54,10 +56,12 @@ export async function showReminderNotification({ title, body, tag }) {
   return true;
 }
 
+// Builds a storage key for tracking when a user's reminder last fired.
 function lastFiredKey(userId, kind) {
   return `feelings-catcher-reminder-${kind}-${userId}`;
 }
 
+// Reads the timestamp for a user's last-fired reminder, or null if unavailable.
 function readLastFired(userId, kind) {
   try {
     return localStorage.getItem(lastFiredKey(userId, kind));
@@ -66,6 +70,7 @@ function readLastFired(userId, kind) {
   }
 }
 
+// Records a reminder as fired for a user so it does not fire repeatedly.
 function writeLastFired(userId, kind, stamp) {
   try {
     localStorage.setItem(lastFiredKey(userId, kind), stamp);
@@ -77,6 +82,7 @@ function writeLastFired(userId, kind, stamp) {
 let startedFor = null;
 const firedThisSession = new Set();
 
+// Checks reminder settings and sends each due daily or weekly notification once.
 function checkReminders(userId) {
   if (permissionState() !== "granted") return;
 

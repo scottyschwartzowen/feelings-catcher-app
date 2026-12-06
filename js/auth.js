@@ -6,6 +6,7 @@ import {
 
 import { auth } from "./firebaseConfig.js";
 
+// Requires an authenticated user and redirects to sign-in when none is found.
 export function requiredSignedInUser(onSignedIn) {
   onAuthStateChanged(auth, (user) => {
     if (!user) {
@@ -16,6 +17,7 @@ export function requiredSignedInUser(onSignedIn) {
   });
 }
 
+// Signs out the current user and redirects to the sign-in page.
 export async function signOutUser() {
   await signOut(auth);
   window.location.replace("/signin.html");

@@ -1,4 +1,3 @@
-// Calendar maths with no page code, so it is easy to test.
 // Days are grouped in the person's local time (not UTC), so an evening
 // entry stays on the day it was written.
 

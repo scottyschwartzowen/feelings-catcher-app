@@ -37,6 +37,7 @@ async function sendToUser(userId, title, body) {
     ),
   );
 
+  // Sends a notification to all of a user's devices and removes stale registrations
   const staleCleanups = [];
   results.forEach((result, index) => {
     if (result.status !== "rejected") return;

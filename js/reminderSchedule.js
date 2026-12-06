@@ -1,5 +1,6 @@
 // Pure scheduling helpers (no Firebase or browser code), so they are easy to test.
 
+// Formats a date as a compact YYYY-MM-DD string.
 export function dayStamp(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");

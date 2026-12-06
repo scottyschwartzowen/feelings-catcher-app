@@ -1,5 +1,9 @@
 import { requiredSignedInUser } from "./auth.js";
-import { readAllFeelings, mergeServerFeelings, readPendingChanges } from "./idb-storage.js";
+import {
+  readAllFeelings,
+  mergeServerFeelings,
+  readPendingChanges,
+} from "./idb-storage.js";
 import { loadFeelingsFromServer } from "./feelingsService.js";
 import { feelingDetails, syncBadgeHtml } from "./feelingStyles.js";
 import {
@@ -14,6 +18,7 @@ import {
 const phoneScreen = window.matchMedia?.("(max-width: 600px)");
 const maxDots = () => (phoneScreen?.matches ? 2 : 3);
 
+// Query Selectors
 const title = document.querySelector("#calendar-title");
 const grid = document.querySelector("#calendar-grid");
 const keyList = document.querySelector("#calendar-key");
@@ -33,6 +38,7 @@ let pendingIds = new Set(); // feelings still waiting to reach Firestore
 let sheetInstance = null;
 let lastTrigger = null;
 
+// Escapes special characters so a value can be safely inserted as HTML text.
 function escapeHtml(value = "") {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -42,10 +48,12 @@ function escapeHtml(value = "") {
     .replaceAll("'", "&#039;");
 }
 
+// Converts a feeling tag into a readable, lowercase label.
 function readableTag(tag) {
   return feelingDetails(tag).label.toLowerCase();
 }
 
+// Formats a calendar date as a complete, readable date string.
 function longDate(year, month, day) {
   return new Date(year, month, day).toLocaleDateString([], {
     weekday: "long",
@@ -55,7 +63,7 @@ function longDate(year, month, day) {
   });
 }
 
-// Draw the month grid, dots and colour key
+// Draw the month grid, dots and color key
 function renderMonth() {
   if (!grid) return;
 
@@ -65,7 +73,10 @@ function renderMonth() {
   });
 
   const headings = ["S", "M", "T", "W", "T", "F", "S"]
-    .map((letter) => `<div class="calendar-heading" aria-hidden="true">${letter}</div>`)
+    .map(
+      (letter) =>
+        `<div class="calendar-heading" aria-hidden="true">${letter}</div>`,
+    )
     .join("");
 
   const todayKey = localDayKey(Date.now());
@@ -100,7 +111,8 @@ function renderMonth() {
           ? `<span class="calendar-more">+${tags.length - limit}</span>`
           : "";
 
-      const count = entries.length === 1 ? "1 entry" : `${entries.length} entries`;
+      const count =
+        entries.length === 1 ? "1 entry" : `${entries.length} entries`;
       const label = `${longDate(viewYear, viewMonth, cell.day)}: ${count}, ${tags
         .map(readableTag)
         .join(", ")}`;
@@ -114,7 +126,7 @@ function renderMonth() {
 
   grid.innerHTML = headings + cells;
 
-  // Colour key: only the feelings that appear this month
+  // Color key: only the feelings that appear this month
   if (keyList) {
     keyList.innerHTML = tagsThisMonth
       .map((tag) => {
@@ -129,6 +141,7 @@ function renderMonth() {
   if (todayButton) todayButton.hidden = isCurrentMonth;
 }
 
+// Builds the HTML card displaying a feeling entry's details and reminder state.
 function entryCard(feeling) {
   const details = feelingDetails(feeling.feelingTag);
   const time = new Date(feeling.createdAtMs).toLocaleTimeString([], {
@@ -175,6 +188,7 @@ function entryCard(feeling) {
     </div>`;
 }
 
+// Opens a day sheet displaying all feeling entries recorded for that date.
 function openDay(key) {
   const entries = days[key] || [];
   if (!entries.length || !sheet) return;
@@ -193,17 +207,24 @@ function openDay(key) {
   if (sheetInstance) sheetInstance.open();
 }
 
+// Moves the calendar forward or backward one month and redraws it.
 function goToMonth(delta) {
-  ({ year: viewYear, month: viewMonth } = shiftMonth(viewYear, viewMonth, delta));
+  ({ year: viewYear, month: viewMonth } = shiftMonth(
+    viewYear,
+    viewMonth,
+    delta,
+  ));
   renderMonth();
 }
 
+// Groups feelings by date and refreshes the calendar display.
 function setFeelings(feelings) {
   days = groupByDay(feelings);
   if (emptyNote) emptyNote.hidden = feelings.length > 0;
   renderMonth();
 }
 
+// Adds calendar date selection and swipe gestures for changing months.
 if (grid) {
   grid.addEventListener("click", (event) => {
     const cell = event.target.closest(".calendar-cell.has-entry");
@@ -239,6 +260,7 @@ if (phoneScreen?.addEventListener) {
   phoneScreen.addEventListener("change", renderMonth);
 }
 
+// Connects the previous, next, and today buttons to calendar navigation.
 if (prevButton) prevButton.addEventListener("click", () => goToMonth(-1));
 if (nextButton) nextButton.addEventListener("click", () => goToMonth(1));
 if (todayButton) {
@@ -261,6 +283,7 @@ async function loadPendingIds(userId) {
   }
 }
 
+// Loads feelings from local storage, then optionally merges server updates into the calendar.
 async function startCalendar(userId) {
   try {
     await loadPendingIds(userId);
@@ -281,6 +304,7 @@ async function startCalendar(userId) {
   }
 }
 
+// Initializes the calendar and starts loading the signed-in user's feelings.
 if (grid) {
   renderMonth();
   requiredSignedInUser((user) => {

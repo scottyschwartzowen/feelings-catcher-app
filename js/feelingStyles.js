@@ -1,4 +1,4 @@
-// Icon, colour and label for each feeling type. Shared by the home list and the calendar.
+// Icon, color and label for each feeling type. Shared by the home list and the calendar.
 export function feelingDetails(tag) {
   const feelings = {
     anxiety: {

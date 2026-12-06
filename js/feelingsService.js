@@ -17,6 +17,7 @@ import { db } from "./firebaseConfig.js";
 
 setLogLevel("error"); // hide Firestore's offline retry warnings
 
+// Creates a Firestore query that retrieves only the signed-in user's feelings.
 const feelingRef = collection(db, "feelings");
 function feelingsQueryFor(userId) {
   return query(feelingRef, where("ownerUid", "==", userId));

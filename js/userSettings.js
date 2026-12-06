@@ -6,11 +6,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { db } from "./firebaseConfig.js";
 
+// Defines default daily and weekly reminder settings.
 export const DEFAULT_SETTINGS = {
   dailyReminder: { enabled: false, time: "20:00" },
   weeklyReminder: { enabled: false, day: 0, time: "18:00" }, // day 0 = Sunday
 };
 
+// Applies default reminder values to incomplete saved settings.
 function withDefaults(raw) {
   const saved = raw || {};
   return {
@@ -25,6 +27,7 @@ function withDefaults(raw) {
   };
 }
 
+// Creates the local storage key for a user's reminder settings.
 function localKey(userId) {
   return `feelings-catcher-settings-${userId}`;
 }
@@ -38,6 +41,7 @@ export function readLocalSettings(userId) {
   }
 }
 
+// Saves reminder settings locally for quick access while also supporting account storage.
 function writeLocalSettings(userId, settings) {
   try {
     localStorage.setItem(localKey(userId), JSON.stringify(settings));

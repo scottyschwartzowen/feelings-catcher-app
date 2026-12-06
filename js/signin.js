@@ -43,10 +43,12 @@ function setBusy(form, busy) {
   if (button) button.disabled = busy;
 }
 
+// Redirects an already signed-in user away from the sign-in page.
 onAuthStateChanged(auth, (user) => {
   if (user) window.location.replace("/");
 });
 
+// Switches the sign-in dialog from sign-in mode to sign-up mode.
 document.querySelector("#show-sign-up").addEventListener("click", (event) => {
   event.preventDefault();
   signInForm.hidden = true;
@@ -54,6 +56,7 @@ document.querySelector("#show-sign-up").addEventListener("click", (event) => {
   showMessage("");
 });
 
+// Switches the sign-up dialog from sign-up mode to sign-in mode.
 document.querySelector("#show-sign-in").addEventListener("click", (event) => {
   event.preventDefault();
   signInForm.hidden = false;
@@ -61,6 +64,7 @@ document.querySelector("#show-sign-in").addEventListener("click", (event) => {
   showMessage("");
 });
 
+// Creates a new account with the entered email and password, then redirects home on success.
 signUpForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const email = document.querySelector("#sign-up-email").value.trim();
@@ -78,6 +82,7 @@ signUpForm.addEventListener("submit", async (event) => {
   }
 });
 
+// Signs in with the entered email and password, then redirects home on success.
 signInForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const email = document.querySelector("#sign-in-email").value.trim();

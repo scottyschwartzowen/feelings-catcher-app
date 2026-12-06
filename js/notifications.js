@@ -18,6 +18,7 @@ import { app, db } from "./firebaseConfig.js";
 const VAPID_PUBLIC_KEY =
   "BAKvjiEuyWG9mVzRg8JlXi7bWY5cr2y5jWqCvrx0QMXBEn1XbpbknIkS1HpP5p3u_Rgw9i3jqaCQWI0KrhUnONs";
 
+  // Checks notification support and returns Firebase Messaging when it is available.
 async function getSupportedMessaging() {
   const supported = await isSupported();
   if (!supported) {
@@ -26,6 +27,7 @@ async function getSupportedMessaging() {
   return getMessaging(app);
 }
 
+// Requests notification permission and registers this device for the signed-in user.
 export async function enablePushNotifications(userId) {
   if (!userId) {
     throw new Error("Sign in before enabling notifications");
@@ -75,6 +77,7 @@ export async function enablePushNotifications(userId) {
   return true;
 }
 
+// Removes the device's notification registration for a user and unregisters push messaging.
 export async function disablePushNotifications(userId) {
   const installationId = localStorage.getItem("feelings-catcher-fid-" + userId);
 
@@ -93,7 +96,7 @@ export async function disablePushNotifications(userId) {
   await unregister(messaging);
 }
 
-// Does this device already have a push registration for this user?
+// Checks whether the current device has a saved push registration for a user.
 export function hasPushRegistration(userId) {
   try {
     return Boolean(localStorage.getItem("feelings-catcher-fid-" + userId));

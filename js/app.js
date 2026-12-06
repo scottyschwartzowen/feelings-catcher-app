@@ -176,6 +176,7 @@ function fillReminderInputs(ms) {
   reminderTimeInput.value = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+// Shows or hides the coordinate display based on the latitude and longitude inputs.
 function updateCoordinateDisplay() {
   if (!locationCoordinates || !latitudeInput || !longitudeInput) return;
 
@@ -263,6 +264,7 @@ signOutButtons.forEach((button) => {
   });
 });
 
+// Updates the notification controls and status text based on browser support and registration state.
 function showNotificationState(userId) {
   if (!enablePushNotificationsButton || !notificationStatus) return;
 
@@ -281,6 +283,7 @@ function showNotificationState(userId) {
     : "Get a notification on your devices when a feeling is added.";
 }
 
+// Handles the enable-notifications button and updates the UI after the request.
 if (enablePushNotificationsButton) {
   enablePushNotificationsButton.addEventListener("click", async () => {
     enablePushNotificationsButton.disabled = true;
@@ -304,6 +307,7 @@ if (enablePushNotificationsButton) {
   });
 }
 
+// Handles the disable-notifications button and updates the UI after the request.
 if (disablePushNotificationsButton) {
   disablePushNotificationsButton.addEventListener("click", async () => {
     disablePushNotificationsButton.disabled = true;
@@ -321,6 +325,7 @@ if (disablePushNotificationsButton) {
   });
 }
 
+// Updates the data-source status message displayed on the page.
 function showDataSource(message) {
   if (dataSource) dataSource.textContent = message;
 }
@@ -652,7 +657,9 @@ async function updateSyncMessage(message) {
 async function showFeelings(feelings) {
   try {
     pendingIds = new Set(
-      (await readPendingChanges(currentUserId)).map((change) => change.feelingId),
+      (await readPendingChanges(currentUserId)).map(
+        (change) => change.feelingId,
+      ),
     );
   } catch (error) {
     console.error("Could not read the sync queue:", error);
@@ -665,6 +672,7 @@ async function refreshLocalList() {
   await showFeelings(await readAllFeelings(currentUserId));
 }
 
+// Uploads pending offline changes to Firestore and retries when a sync is already running.
 async function synchronizePendingChanges() {
   if (!currentUserId) return;
   if (!navigator.onLine) {
@@ -819,6 +827,7 @@ if (list && statusMessage) {
   if (!navigator.onLine) void pauseFirestore();
 }
 
+// Runs the app setup when a user is signed in and starts reminders and data synchronization.
 requiredSignedInUser((user) => {
   document.body.classList.remove("auth-pending");
   signOutButtons.forEach((button) => {
