@@ -32,6 +32,7 @@ const installBtnMobile = document.querySelector("#installAppMobile");
 const installHeading = document.querySelector("#install-heading");
 const installHint = document.querySelector("#install-hint");
 
+// Shows app-install controls and hides the install hint.
 function showInstallButtons() {
   if (installBtn) installBtn.hidden = false;
   if (installBtnMobile) installBtnMobile.hidden = false;
@@ -39,26 +40,41 @@ function showInstallButtons() {
   if (installHint) installHint.hidden = true;
 }
 
+// Hides app-install controls after installation is complete or unavailable.
 function hideInstallButtons() {
   if (installBtn) installBtn.hidden = true;
   if (installBtnMobile) installBtnMobile.hidden = true;
   if (installHeading) installHeading.hidden = true;
 }
 
-// Safari has no install prompt event, so this shows the manual steps instead
-// (but not when the app is already installed and running on its own)
-const isInstalled = window.matchMedia("(display-mode: standalone)").matches;
+// Every browser on an iPhone or iPad (Safari, Chrome, Edge...) uses Apple's engine and installs the same way. iPadOS often pretends to be a Mac, hence the touch-points check.
+const isIOS =
+  /iphone|ipad|ipod/i.test(navigator.userAgent || "") ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+// Running as an installed app (home screen icon / dock), not in a browser tab
+const isInstalled =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true;
+
+// Safari has no install prompt event, so this shows the manual steps instead (but not when the app is already installed and running on its own)
 if (installHint && !("onbeforeinstallprompt" in window) && !isInstalled) {
+  if (isIOS) {
+    installHint.textContent =
+      "On iPhone or iPad, tap the Share button, then choose Add to Home Screen.";
+  }
   if (installHeading) installHeading.hidden = false;
   installHint.hidden = false;
 }
 
+// Captures the browser's install prompt and makes the app-install buttons visible.
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
   showInstallButtons();
 });
 
+// Displays the browser's PWA install prompt and hides install controls afterward.
 async function handleInstallClick() {
   if (!installPrompt) return;
   const result = await installPrompt.prompt();
@@ -67,6 +83,7 @@ async function handleInstallClick() {
   hideInstallButtons();
 }
 
+// Connects both install buttons to the PWA installation handler.
 if (installBtn) installBtn.addEventListener("click", handleInstallClick);
 if (installBtnMobile)
   installBtnMobile.addEventListener("click", handleInstallClick);
@@ -74,6 +91,7 @@ if (installBtnMobile)
 // Theme logic, dark mode is default
 const THEME_KEY = "feelings-catcher-theme";
 
+// Saves the selected theme locally when storage is available, without blocking the UI.
 function setStoredTheme(theme) {
   try {
     localStorage.setItem(THEME_KEY, theme);
@@ -83,6 +101,7 @@ function setStoredTheme(theme) {
   }
 }
 
+// Applies the selected theme and updates theme-toggle labels and icons.
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
 
@@ -96,6 +115,7 @@ function applyTheme(theme) {
   });
 }
 
+// Switches between light and dark themes and saves the new selection.
 function toggleTheme() {
   const current =
     document.documentElement.getAttribute("data-theme") === "light"
@@ -113,6 +133,7 @@ applyTheme(
     : "dark",
 );
 
+// Connects every theme-toggle button to the theme switch handler.
 document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
   btn.addEventListener("click", toggleTheme);
 });
@@ -176,7 +197,7 @@ function fillReminderInputs(ms) {
   reminderTimeInput.value = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-// Shows or hides the coordinate display based on the latitude and longitude inputs.
+// Updates the coordinate display with formatted latitude and longitude values.
 function updateCoordinateDisplay() {
   if (!locationCoordinates || !latitudeInput || !longitudeInput) return;
 
@@ -264,13 +285,16 @@ signOutButtons.forEach((button) => {
   });
 });
 
-// Updates the notification controls and status text based on browser support and registration state.
+// Updates notification controls and status, including iPhone/iPad Home Screen guidance.
 function showNotificationState(userId) {
   if (!enablePushNotificationsButton || !notificationStatus) return;
 
   if (!("Notification" in window)) {
+    // iPhone and iPad only allow notifications for apps added to the Home Screen
     notificationStatus.textContent =
-      "This browser does not support notifications.";
+      isIOS && !isInstalled
+        ? "On iPhone and iPad, notifications work after you add Feelings Catcher to your Home Screen. Open it from there to turn them on."
+        : "This browser does not support notifications.";
     return;
   }
 
@@ -283,7 +307,7 @@ function showNotificationState(userId) {
     : "Get a notification on your devices when a feeling is added.";
 }
 
-// Handles the enable-notifications button and updates the UI after the request.
+// Handles enabling push notifications and updates the status and controls on success or failure.
 if (enablePushNotificationsButton) {
   enablePushNotificationsButton.addEventListener("click", async () => {
     enablePushNotificationsButton.disabled = true;
@@ -307,7 +331,7 @@ if (enablePushNotificationsButton) {
   });
 }
 
-// Handles the disable-notifications button and updates the UI after the request.
+// Handles disabling push notifications and updates the status and controls afterward.
 if (disablePushNotificationsButton) {
   disablePushNotificationsButton.addEventListener("click", async () => {
     disablePushNotificationsButton.disabled = true;
@@ -325,7 +349,7 @@ if (disablePushNotificationsButton) {
   });
 }
 
-// Updates the data-source status message displayed on the page.
+// Updates the displayed data-source status message.
 function showDataSource(message) {
   if (dataSource) dataSource.textContent = message;
 }
@@ -553,6 +577,7 @@ function resetFormState() {
   }
 }
 
+// Connects the cancel-edit button to the form reset handler.
 if (cancelEditButton) {
   cancelEditButton.addEventListener("click", resetFormState);
 }
@@ -640,8 +665,7 @@ async function updateSyncMessage(message) {
     console.error("Could not read the sync queue:", error);
   }
 
-  // While offline, always say so (other messages, like Firestore's cached
-  // snapshot, would otherwise hide that the device is offline).
+  // While offline, always say so (other messages, like Firestore's cached snapshot, would otherwise hide that the device is offline).
   const base = !navigator.onLine
     ? "Offline: showing feelings saved on this device."
     : message || "Showing feelings from this device.";
@@ -657,9 +681,7 @@ async function updateSyncMessage(message) {
 async function showFeelings(feelings) {
   try {
     pendingIds = new Set(
-      (await readPendingChanges(currentUserId)).map(
-        (change) => change.feelingId,
-      ),
+      (await readPendingChanges(currentUserId)).map((change) => change.feelingId),
     );
   } catch (error) {
     console.error("Could not read the sync queue:", error);
@@ -672,7 +694,7 @@ async function refreshLocalList() {
   await showFeelings(await readAllFeelings(currentUserId));
 }
 
-// Uploads pending offline changes to Firestore and retries when a sync is already running.
+// Synchronizes pending offline changes with Firestore and retries any failed changes.
 async function synchronizePendingChanges() {
   if (!currentUserId) return;
   if (!navigator.onLine) {
@@ -827,7 +849,7 @@ if (list && statusMessage) {
   if (!navigator.onLine) void pauseFirestore();
 }
 
-// Runs the app setup when a user is signed in and starts reminders and data synchronization.
+// Initializes signed-in page features, including reminders, notifications, and the feelings list when present.
 requiredSignedInUser((user) => {
   document.body.classList.remove("auth-pending");
   signOutButtons.forEach((button) => {
